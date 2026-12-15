@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cuaderno de comunicaciones F/A-18</title>
+<meta name="claude:search" content="Cuaderno de radio en español para un grupo de aviación virtual que vuela el F/A-18. Eliges una estación (torre, aproximación, AWACS, tanker, CAS, portaaviones) y solo ves sus comunicaciones, con los huecos como campos que se rellenan y se copian a todas las frases. Incluye la 9-line de CAS y calculadoras de rumbo opuesto, stack y playtime. También conocido como kneeboard o chuleta de radio.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:ital,wght@0,400;0,700;1,400&family=B612+Mono:wght@400;700&display=swap">
+<style>
+/* Layout: kneeboard. Station rail on the left, the script as a two-column dialogue on the right. */
+:root{
+  --bg:#E8ECEF; --surface:#F7F9FA; --ink:#0F1A24; --muted:#56667A; --line:#C6CFD7;
+  --pilot:#1C4E9D; --atc:#0A6B66; --atc-soft:#E3F1EF; --note:#DDE5EC; --accent:#1C4E9D;
+  --field:#FFF0A6; --field-ink:#2C2400; --field-line:#C9A800; --field-ph:#7A6A1A;
+  --f-body:"B612",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"B612 Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C131A; --surface:#121C26; --ink:#E2E9EF; --muted:#8B9BAA; --line:#263543;
+    --pilot:#8DB3F5; --atc:#62CFC6; --atc-soft:#10272A; --note:#172430; --accent:#8DB3F5;
+    --field:#3A3210; --field-ink:#FFE98A; --field-line:#8A741A; --field-ph:#A8943C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C131A; --surface:#121C26; --ink:#E2E9EF; --muted:#8B9BAA; --line:#263543;
+  --pilot:#8DB3F5; --atc:#62CFC6; --atc-soft:#10272A; --note:#172430; --accent:#8DB3F5;
+  --field:#3A3210; --field-ink:#FFE98A; --field-line:#8A741A; --field-ph:#A8943C;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
+  padding-block:14px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.app{max-width:1080px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding-bottom:16px}
+h1{font-size:1.4rem;line-height:1.2;margin:0;font-weight:700;text-wrap:balance}
+.legend{margin:6px 0 0;color:var(--muted);font-size:.82rem;max-width:60ch}
+.tools-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tools-r small{color:var(--muted);font-size:.75rem}
+button{font:inherit;color:var(--ink)}
+.btn{font-size:.8rem;border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:4px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.warn{border-color:#C0392B;color:#C0392B}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.shell{display:grid;grid-template-columns:184px minmax(0,1fr);gap:28px;align-items:start}
+nav{position:sticky;top:calc(14px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:2px}
+nav a{display:block;padding:8px 10px;border-radius:4px;color:var(--muted);text-decoration:none;font-weight:700;font-size:.92rem}
+nav a small{display:block;font-weight:400;font-size:.72rem}
+nav a:hover{color:var(--ink)}
+nav a[aria-current="page"]{color:var(--ink);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+main{min-width:0}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;margin-bottom:24px}
+.panel summary{cursor:pointer;padding:10px 14px;font-weight:700;font-size:.9rem;display:flex;gap:12px;justify-content:space-between;align-items:baseline}
+.panel summary span{font-weight:400;font-size:.75rem;color:var(--muted)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px 14px;padding:4px 14px 14px}
+.pgrid label{display:flex;flex-direction:column;gap:4px;font-family:var(--f-mono);font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;min-width:0}
+
+.st-head h2{font-size:1.7rem;line-height:1.15;margin:0;text-wrap:balance}
+.st-head p{color:var(--muted);margin:.35rem 0 0;max-width:62ch;font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+.chips button{font-size:.76rem;border:1px solid var(--line);background:transparent;padding:3px 10px;border-radius:999px;cursor:pointer}
+.chips button:hover{background:var(--surface)}
+
+.phase{margin-top:28px;scroll-margin-top:80px}
+.phase h3{display:flex;gap:10px;align-items:baseline;font-size:1.05rem;line-height:1.3;margin:0 0 8px;text-wrap:balance}
+.phase h3 .n{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 6px;flex:none}
+.lines{border-top:1px solid var(--line)}
+.ln{display:grid;grid-template-columns:6.4rem minmax(0,1fr);gap:12px;padding:9px 8px;border-bottom:1px solid var(--line);align-items:baseline}
+.ln.a{background:var(--atc-soft)}
+.who{font-family:var(--f-mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;font-weight:700;color:var(--pilot)}
+.ln.a .who{color:var(--atc)}
+.ln p{margin:0;overflow-wrap:anywhere}
+.hint{color:var(--muted);font-size:.86em}
+.note{margin:10px 0;padding:10px 12px;background:var(--note);border-radius:6px;font-size:.87rem;overflow-wrap:anywhere}
+.cond{margin:0;padding:8px 8px 4px;font-size:.8rem;color:var(--muted);font-style:italic;border-bottom:1px solid var(--line)}
+.hand{display:flex;align-items:center;gap:10px;padding:9px 8px;font-family:var(--f-mono);font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line)}
+.hand::before,.hand::after{content:"";flex:1;border-top:1px dashed var(--line)}
+.hand span{text-align:center}
+.steps{margin:10px 0;padding:0 0 0 1.4rem;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
+.steps li::marker{font-family:var(--f-mono);color:var(--muted);font-size:.85em}
+
+.f{box-sizing:content-box;font-family:var(--f-mono);font-size:.88em;color:var(--field-ink);background:var(--field);
+  border:0;border-bottom:2px dashed var(--field-line);border-radius:3px 3px 0 0;padding:0 .35ch;margin:0 1px;
+  min-width:3ch;max-width:100%;line-height:1.5}
+.f::placeholder{color:var(--field-ph);font-style:italic}
+.f.on{background:transparent;color:var(--ink);font-weight:700;border-bottom:2px solid var(--accent)}
+.f.pf,.f.fw{width:100%;display:block;margin:0;padding:6px 8px;border-radius:4px 4px 0 0;font-size:.85rem}
+
+.nine{border-top:1px solid var(--line);margin-top:4px}
+.nr{display:grid;grid-template-columns:1.8rem 9.5rem minmax(0,1fr);gap:10px;padding:9px 8px;border-bottom:1px solid var(--line);align-items:center}
+.nn{font-family:var(--f-mono);font-weight:700;color:var(--muted)}
+.nl{font-weight:700;font-size:.9rem;line-height:1.25}
+.nl small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.nv{display:flex;gap:8px;min-width:0}
+.nv .f{flex:1;min-width:0}
+.sub{font-family:var(--f-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:16px 0 4px}
+
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;margin:10px 0;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:560px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-family:var(--f-mono);font-weight:700}
+
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin-top:16px}
+.tool h3{margin:0 0 4px;font-size:1.02rem}
+.tdesc{margin:0 0 12px;color:var(--muted);font-size:.84rem;max-width:62ch}
+.trow{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end}
+.trow label{display:flex;flex-direction:column;gap:4px;font-family:var(--f-mono);font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.trow input,.trow select{font-family:var(--f-mono);font-size:.95rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px;width:9.5rem}
+.out{font-family:var(--f-mono);font-size:1.6rem;font-weight:700;color:var(--accent);margin-left:auto;min-width:6ch;text-align:right}
+
+@media (max-width:760px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:12px}
+  nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;flex-direction:row;overflow-x:auto;gap:6px;padding:8px 0;background:var(--bg)}
+  nav a{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.82rem}
+  nav a small{display:none}
+  .phase{scroll-margin-top:70px}
+}
+@media (max-width:560px){
+  .ln{grid-template-columns:minmax(0,1fr);gap:2px}
+  .nr{grid-template-columns:1.6rem minmax(0,1fr)}
+  .nr .nv{grid-column:1 / -1}
+  .out{margin-left:0;text-align:left}
+}
+.psec{font-family:var(--f-mono);font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:8px 14px 0}
+.popts{display:flex;flex-wrap:wrap;gap:12px 28px;padding:6px 14px 14px}
+.seg{display:flex;flex-direction:column;gap:4px;min-width:0}
+.seg>span{font-family:var(--f-mono);font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.seg .opts{display:inline-flex;border:1px solid var(--line);border-radius:4px;overflow:hidden;align-self:flex-start;max-width:100%}
+.seg button{border:0;background:transparent;padding:7px 12px;font-size:.82rem;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--bg);font-weight:700}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Cuaderno de comunicaciones F/A-18</h1>
+      <p class="legend">Elige una estación y verás solo sus frases. Los huecos amarillos se rellenan; los de «Datos del vuelo» se copian solos en todas las frases.</p>
+    </div>
+    <div class="tools-r">
+      <small>Los campos se guardan en este navegador.</small>
+      <button class="btn" id="reset" type="button">Borrar campos</button>
+    </div>
+  </header>
+  <div class="shell">
+    <nav id="nav" aria-label="Estaciones"></nav>
+    <main>
+      <details class="panel" id="datos" open>
+        <summary>Datos del vuelo <span>se rellenan una vez</span></summary>
+        <div class="psec">Vuelo</div>
+        <div class="pgrid" id="pgrid"></div>
+        <div class="psec">Opciones</div>
+        <div class="popts" id="popts"></div>
+        <div class="psec">Nombres de las estaciones</div>
+        <div class="pgrid" id="pnames"></div>
+      </details>
+      <div id="main"></div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* Shared fields: key -> [full label, placeholder]. The same key is filled once and copied into every phrase. */
+const SH={
+  base:["Aeródromo / Torre","aeródromo"],vuelo:["CALLSIGN","CALLSIGN"],
+  pista:["Pista en uso","pista"],qnh:["QNH / altímetro","QNH"],brc:["BRC del barco","BRC"],joker:["Joker","joker"],
+  gnd:["Ground","Ground","Ground"],aprox:["Aproximación","Aproximación","Aproximación"],awacs:["AWACS","AWACS","Magic"],tk:["Tanker","tanker","Texaco"],cas:["JTAC","JTAC","JTAC"],mother:["CARRIER","CARRIER","Carrier"],
+  plan:["Plan de vuelo","plan"],salida:["Salida","salida"],alt:["Altitud inicial","altitud"],via1:["Vía","vía"],via2:["Vía","vía"],
+  swp:["Punto de salida","punto de salida"],angeles:["Ángeles","ángeles"],mf:["Frecuencia del AWACS","frec. AWACS"],tf:["Frecuencia de Torre","frec. Torre"],
+  nn:["Nº en la formación","nº"],radap:["Radial","radial"],estado:["Estado","estado"],
+  fuel:["Combustible","fuel"],pt:["Playtime","min"],tang:["Ángeles del tanker","ángeles"],tacan:["TACAN","TACAN"],
+  ang:["Ángeles","ángeles"],case:["Case","case"],fb:["Final bearing","final bearing"],stackft:["Pies","pies"],
+  stackmi:["Millas","millas"],canal:["Canal","canal"],radship:["Radial barco → avión","radial"],stack:["Stack","stack"]
+};
+const PANEL=["base","vuelo","pista","qnh","brc","joker"];
+const PNAMES=[["gnd","Ground"],["aprox","Aproximación"],["awacs","AWACS"],["tk","Tanker"],["cas","JTAC"],["mother","CARRIER"]];
+const SEGS=[["ground","Ground",[["no","No hay"],["yes","Hay Ground"]]],["discr","Puesta en marcha",[["no","Grupo de tierra"],["yes","A discreción"]]]];
+
+const NINE=[
+  ["1","IP / BP","Ingress point o battle position",["IP / BP"]],
+  ["2","Heading","° desde el IP hacia el objetivo",["rumbo °"]],
+  ["3","Distance","NM",["NM"]],
+  ["4","Elevation","ft MSL",["ft MSL"]],
+  ["5","Target","",["objetivo"]],
+  ["6","Grid","",["grid"]],
+  ["7","Mark","y código",["marca","código"]],
+  ["8","Friendlies","dirección y distancia",["dirección","distancia"]],
+  ["9","Egress","",["salida"]]
+];
+const REMARKS=[
+  ["FAH","rumbo de ataque, de ° a °",["de °","a °"]],
+  ["Threats","",["amenazas"]],
+  ["CAS type","",["tipo"]],
+  ["Method","",["método"]]
+];
+
+const STATIONS=[
+{id:"interna",name:"Radio interna",sub:"Entre aparatos",desc:"Lo que habla el líder con sus escoltas por la radio interna del vuelo, de la puesta en marcha al check-in táctico.",pilot:"Líder",atc:"",phases:[
+  {t:"Radio check en base",lines:[
+    ["L","1, radio check."],
+    ["2","2, check."],["3","3, check."],["4","4, check."],
+    ["h","Después el líder llama a Torre"]
+  ]},
+  {t:"Alpha check",lines:[
+    ["n","Para dar un alpha check correcto, selecciona el bullseye, súmale 180° y esa es tu posición relativa al bullseye. Hay una calculadora en Herramientas."],
+    ["L","1, alpha check, joker {joker}."],
+    ["2","2, alpha check {?rumbo}° / {?millas} millas, joker {joker}."],
+    ["3","3, alpha check {?rumbo}° / {?millas} millas, joker {joker}."],
+    ["4","4, alpha check {?rumbo}° / {?millas} millas, joker {joker}."],
+    ["L","1, alpha check correcto. Comuniquen listo taxi."]
+  ]},
+  {t:"Listo taxi",lines:[
+    ["L","1, listo taxi."],["2","2."],["3","3."],["4","4."],
+    ["h","Torre: rodadura"]
+  ]},
+  {t:"Rodando",lines:[
+    ["n","Se comunica por interna que empezamos el taxi."],
+    ["L","1, rodando."],["2","2, rodando tras 1."],["3","3, rodando tras 2."],["4","4, rodando tras 3."]
+  ]},
+  {t:"En pista",lines:[
+    ["n","Tras entrar a pista, el vuelo se alinea según indique el líder, normalmente en dos grupos para evitar turbulencias. Cada punto comunica que está listo para despegar sin decir la palabra despegue ni despegar."],
+    ["L","1, alineado y listo."],
+    ["2","2, listo."],["3","3, listo."],["4","4, en posición, listo."],
+    ["n","En el D/L hay dos radios: MIDS A (VOC A) y MIDS B (VOC B). Ambas usan canales del 1 al 126; el 127 es OFF. Mapea dos botones independientes para COM 1 y 2 y para personal de tierra."]
+  ]},
+  {t:"Check-in en la frecuencia táctica",lines:[
+    ["L","Push radio 1 canal {?canal} <<frecuencia AWACS / táctica>>."],
+    ["L","1, check-in."],["2","2, check-in."],["3","3, check-in."],["4","4, check-in."],
+    ["h","Siguiente: AWACS"]
+  ]}
+]},
+
+{id:"torre",name:"Torre",sub:"Base · ATC",desc:"Puesta en marcha, rodadura, despegue y aterrizaje con la torre de la base.",atc:"Torre",phases:[
+  {t:"Puesta en marcha",gp:true,lines:[
+    ["L","{base} ~T~, {vuelo}, radio check."],
+    ["A","{vuelo}, le recibo 5."],
+    ["L","{base} ~T~, {?n} FA-18 con tarea {?tarea} en plataforma {?plataforma}, solicito puesta en marcha, {vuelo}.","nd"],
+    ["L","{base} ~T~, {?n} FA-18 con tarea {?tarea} en plataforma {?plataforma}, solicito autorización ATC, {vuelo}.","d"],
+    ["A","{vuelo} puesta en marcha aprobada, llame listo copiar autorización ATC.","g+nd"],
+    ["A","{vuelo}, llame listo copiar autorización ATC.","ng+nd"],
+    ["L","{base} ~T~, listo copiar, {vuelo}.","nd"],
+    ["A","Autorizado plan de vuelo “{plan}”. Salida {salida}, altitud inicial {alt} pies. Pista en uso {pista}, QNH {qnh}. Llame listo rodar."],
+    ["L","Autorizado plan de vuelo “{plan}”. Salida {salida}, altitud inicial {alt} pies. Pista en uso {pista}, QNH {qnh}. Llamaré listo rodar, {vuelo}."],
+    ["A","Colación correcta, puesta en marcha aprobada.","ng+nd"],
+    ["L","Puesta en marcha aprobada, {vuelo}.","ng+nd"],
+    ["h","Radio interna: alpha check y listo taxi"]
+  ]},
+  {t:"Rodadura",gp:true,lines:[
+    ["L","{base} ~T~, {vuelo}, listo rodar."],
+    ["A","{vuelo}, rueda vía {via1}-{via2}, al punto de espera de la pista {pista}."],
+    ["L","Vía {via1}-{via2}, al punto de espera de la pista {pista}, {vuelo}."],
+    ["h","Radio interna: 1, rodando"],
+    ["n","Rodamos a punto de espera y alcanzando, comunicamos."],
+    ["L","{base} ~T~, {vuelo} en punto de espera de la pista {pista}."],
+    ["A","{vuelo}, contacte con Torre en frecuencia {tf}.","g"],
+    ["L","Contacto con Torre en frecuencia {tf}, {vuelo}.","g"],
+    ["h","Ground → Torre","g"]
+  ]},
+  {t:"Entrada a pista",lines:[
+    ["L","{base} Torre, {vuelo}, en el punto de espera de la pista {pista}.","g"],
+    ["A","{vuelo}, {base} Torre, entrar y mantener pista {pista}."],
+    ["L","{base} Torre, entrar y mantener pista {pista}, {vuelo}."],
+    ["h","Radio interna: alineado y listo"]
+  ]},
+  {t:"Despegue",lines:[
+    ["A","{vuelo}, autorizado a despegar pista {pista}, viento {?dirección}° {?nudos} nudos, llame en el aire."],
+    ["L","Autorizado despegar pista {pista}, lo llamo en el aire, {vuelo}."],
+    ["L","{base} Torre, {vuelo}, en el aire."],
+    ["h","Torre → Aproximación"]
+  ]},
+  {t:"Inicial y rotura",lines:[
+    ["L","{base} Torre, {vuelo}, {?posición actual} de la {pista}."],
+    ["A","{vuelo}, {base} Torre, autorizado aterrizaje en formación con rotura a izquierda en la {pista}. Viento {?dirección} a {?nudos} nudos, QNH {qnh}. Llame en final."],
+    ["L","{base} Torre, {vuelo}, autorizado formación con rotura izquierda a la {pista}. QNH {qnh}. Notificamos en final."],
+    ["L","{vuelo}, break <<o rotura>>."]
+  ]},
+  {t:"Final y aterrizaje",lines:[
+    ["L","{base} Torre, {vuelo}, en final de la {pista}."],
+    ["A","{vuelo}, {base} Torre, autorizado aterrizaje pista {pista}."],
+    ["L","{base} Torre, {vuelo}, autorizado aterrizaje pista {pista}."],
+    ["L","{base} Torre, {vuelo}, touchdown <<o «en tierra»>>."],
+    ["h","Rodadura: taxi y parking por orden de Torre","ng"],
+    ["h","Torre → Ground: taxi y parking","g"]
+  ]}
+]},
+
+{id:"awacs",name:"AWACS",sub:"Magic",subKey:"awacs",desc:"Prueba de radio, autenticación, estado y alpha check con Magic.",atcKey:"awacs",phases:[
+  {t:"Prueba de radio",lines:[
+    ["L","{awacs}, {vuelo}, prueba de radio."],
+    ["A","{vuelo}, le recibo 5."]
+  ]},
+  {t:"Autenticación",lines:[
+    ["L","{awacs}, {vuelo}, listo para autenticar."],
+    ["A","{vuelo}, autentifique {?clave}/{?clave}."],
+    ["L","{vuelo}, autentico {?respuesta}."],
+    ["A","{vuelo}, confirmado / good challenge. Listo para autentificar."],
+    ["L","{vuelo}, autentifique {?clave}/{?clave}."],
+    ["A","{vuelo}, autentico {?respuesta}."],
+    ["L","{vuelo}, confirmado / good challenge."]
+  ]},
+  {t:"Check-in y estado",lines:[
+    ["n","Cuando todos los aparatos están confirmados en frecuencia, se autentica con el AWACS o el comandante táctico. Playtime = fuel − bingo = fuel usable / fuel flow (suma de todos los consumos). Hay una calculadora en Herramientas."],
+    ["L","{awacs}, {vuelo}, {?aparatos} aparatos checking-in para {?misión}."],
+    ["A","{vuelo}, contacto radar, comunique estado."],
+    ["L","{awacs}, {vuelo}, estado {fuel} + playtime {pt} minutos."],
+    ["A","{vuelo}, estado {fuel} + playtime {pt} minutos."],
+    ["L","{awacs}, {vuelo}, afirmativo."]
+  ]},
+  {t:"Alpha check con Magic",lines:[
+    ["A","{vuelo}, alpha check, bullseye {?rumbo}° / {?millas} millas."],
+    ["L","Alpha check correcto / good alpha check."],
+    ["A","{vuelo}, recibido, continúe con su misión."]
+  ]}
+]},
+
+{id:"tanker",name:"Tanker",sub:"Texaco",subKey:"tk",desc:"Del aviso al AWACS al abandono de la cisterna. Con ATC humano empieza en la fase 1; con IA, en la fase 2.",atcKey:"awacs",phases:[
+  {t:"Petición al AWACS (ATC humano)",lines:[
+    ["L","{awacs}, {vuelo}, Repsol {?aeronaves} aeronaves."],
+    ["A","{vuelo}, {awacs}, contacto radar. {tk} BRAA {?rumbo}° {?millas} millas, ángeles {tang}, rumbo {?sur}. Rendezvous Alpha, frecuencia {?frecuencia}, mantener ángeles {?ángeles}."],
+    ["L","{awacs}, roger Rendezvous Alpha, frecuencia {?frecuencia}, mantener ángeles {?ángeles}, {vuelo}."],
+    ["A","{vuelo}, vuele heading {?heading}°, llame Judy."],
+    ["L","{awacs}, {vuelo}, Judy."],
+    ["A","{vuelo}, roger. Llame visual."],
+    ["L","{awacs}, {vuelo}, visual con {tk}."],
+    ["A","{vuelo}, contacte con {tk} en frecuencia {?frecuencia}."]
+  ]},
+  {t:"Cambio a la frecuencia del tanker",lines:[
+    ["n","Se cambia la frecuencia interna por la del tanker (radio 2)."],
+    ["L","Push radio 2 canal {?canal} <<frecuencia {tk} o tanker>>."],
+    ["L","1, check-in."],
+    ["2","2, check-in."],["3","3, check-in."],["4","4, check-in."]
+  ]},
+  {t:"Rejoin con Texaco (ATC humano)",lines:[
+    ["L","{tk}, {vuelo}, {?aparatos} aparatos para refueling en {?rumbo}°, 10 millas. Solicito rejoin."],
+    ["A@tk","{vuelo}, Rendezvous Alpha. Mi nivel de vuelo es ángeles {tang}, {?nudos} nudos. Autorizados rejoin ángeles {tang}. TACAN {tacan}. Altímetro {qnh}."],
+    ["L","{vuelo}, RV Alpha. Autorizados rejoin {tang}, TACAN {tacan}, QNH {qnh}."],
+    ["L","{tk}, {vuelo}, {?aparatos} aparatos, una milla."],
+    ["A@tk","{vuelo}, autorizado rejoin. Mangueras en uso, nariz fría, master safe."],
+    ["L","Autorizados rejoin, confirmo nose cold y master safe."],
+    ["A@tk","{vuelo}, autorizado astern LH / RH. {?callsign}, autorizado astern LH / RH."],
+    ["L","{vuelo}, autorizado astern LH / RH."],
+    ["2","{vuelo} 1-2, autorizado astern LH / RH."],
+    ["A@tk","{vuelo}, autorizado contacto. {vuelo} 1-2, autorizado contacto."],
+    ["L","{vuelo}: {?comentario}"],["2","{vuelo} 1-2: {?comentario}"]
+  ]},
+  {t:"Tanker controlado por IA",lines:[
+    ["L","{vuelo}, {?aparatos} aparatos para refueling con {?tanker} a 10 millas, solicito información de cola <<si hay más aparatos>>."],
+    ["c","Si hay más aparatos"],
+    ["A:Otro líder","{vuelo}, {?otro grupo}, somos {?aparatos} aparatos <<indican posiciones>>. {?nº} de ellos en astern y {?nº} en formación."],
+    ["L","{vuelo}, recibido, mantenemos formación izquierda <<ponemos en cola>>."]
+  ]},
+  {t:"Después de repostar",lines:[
+    ["2","{vuelo} 1-2, reabastecimiento completado."],
+    ["A@tk","{vuelo} 1-2, autorizado echelon derecha."],
+    ["2","{vuelo} 1-2."],
+    ["L","{vuelo}, reabastecimiento completado."],
+    ["A@tk","{vuelo}, autorizado echelon derecha."],
+    ["n","Ambos aparatos pasan a la espera a la derecha de la cisterna. Esperan a que sus compañeros hagan el procedimiento y, cuando todos están en echelon derecha, se abandona la formación."],
+    ["L","{vuelo}, listo para salir."],
+    ["A@tk","{vuelo}, autorizado para salir 1000 pies por arriba, contacte con {awacs} en frecuencia {mf}."]
+  ]},
+  {t:"Volver a AWACS",lines:[
+    ["L","Push radio 2 canal {?canal} <<frecuencia interna>>."],
+    ["L","1, check-in."],
+    ["2","2, check-in."],["3","3, check-in."],["4","4, check-in."]
+  ]}
+]},
+
+{id:"cas",name:"JTAC",sub:"CAS · 9-line",desc:"Apoyo aéreo cercano: check-in, gameplan, 9-line y ejemplo de ataque.",pilot:"CALLSIGN",atcKey:"cas",phases:[
+  {t:"Check-in y gameplan",lines:[
+    ["L","{cas}, {vuelo}, check-in, {?aparatos} aparatos sobrevolando posición {?AB 1234} <<MGRS 4 dígitos>> a {?pies} pies, tengo {?armamento} y {?rondas} rondas de 30 mm, time on station {?minutos} <<tiempo de ataque en minutos>>, disponible para tarea CAS."],
+    ["A","{vuelo}, {cas}, notifique listo copiar gameplan."],
+    ["L","{cas}, {vuelo}, listo copiar."],
+    ["A","{vuelo}, {cas}, tipo de control 2, bomb on target, request {?tipo de bomba}. Notifique listo copiar 9 lines."],
+    ["L","{cas}, {vuelo}, listo copiar."]
+  ]},
+  {t:"9-line CAS",lines:[["nine"],
+    ["n","Colación: línea 4, línea 6 y remarks."]
+  ]},
+  {t:"Ejemplo de ataque",lines:[
+    ["A","{vuelo}, {cas}, push sensors a líneas 4 y 6, describe lo que ves."],
+    ["L","{cas}, {vuelo}, en contacto con las líneas 4 y 6 y en contacto con lo que parece ser un technical."],
+    ["A","{vuelo}, {cas}, ese es tu objetivo principal."],
+    ["A","{vuelo}, {cas}, continue."],
+    ["L","{cas}, {vuelo}, established, pushing."],
+    ["L","{cas}, {vuelo}, IN rumbo {?065}."],
+    ["A","{vuelo}, {cas}, cleared HOT."],
+    ["L","Rifle."],
+    ["A","{vuelo}, Shack!! Shack technical con ametralladora."],
+    ["L","Splash technical con ametralladora."]
+  ]}
+]},
+
+{id:"aproximacion",name:"Aproximación",sub:"Salida y regreso",desc:"Contacto radar tras el despegue, paso al AWACS y petición de aproximación visual al volver a la base.",atcKey:"aprox",phases:[
+  {t:"Contacto tras el despegue",lines:[
+    ["h","Torre → Aproximación"],
+    ["L","{aprox}, {vuelo}."],
+    ["A","{vuelo}, contacto radar, notifique en salida {swp}, ángeles {angeles}."],
+    ["L","Le llamo alcanzando salida {swp}, ángeles {angeles}, {vuelo}."]
+  ]},
+  {t:"Alcanzando la salida",lines:[
+    ["L","{vuelo}, alcanzando salida {swp}, ángeles {angeles}."],
+    ["A","Recibido {vuelo}, contacte con {awacs} en frecuencia {mf}."],
+    ["L","Con {awacs} en frecuencia {mf}, hasta la vuelta."],
+    ["h","Aproximación → AWACS"]
+  ]},
+  {t:"Petición de aproximación al regreso",lines:[
+    ["n","Notifica intenciones de aproximarte, posición y la aproximación deseada."],
+    ["L","{aprox}, {vuelo}, en aproximación {?nº} F18 a 50 millas en radial {radap} <<desde el aeropuerto al avión>>, estado {estado}."],
+    ["A","{vuelo}, {aprox}, autorizados para aproximación visual en radial {radap} para la pista {pista}. Llame inicial."],
+    ["h","Aproximación → Torre"],
+    ["L","{base} Torre, {vuelo}, visual en {radap} para la {pista}. Llamamos inicial."],
+    ["h","Siguiente: Torre, inicial y rotura"]
+  ]}
+]},
+
+{id:"portaaviones",name:"Carrier",sub:"Portaaviones",desc:"Operaciones navales: taxi, salidas Case I, II y III, llegadas, patrón de espera, bola y wave off.",atcKey:"mother",phases:[
+  {t:"Arranque y taxi",lines:[
+    ["n","El arranque es a discreción (se habla en el briefing). Radio check y alpha check igual que en tierra: ver Radio interna."],
+    ["L","{mother}, {vuelo}, up and ready <<o simplemente «listo taxi»>>."],
+    ["A@mother","{vuelo}, salida Case {case} esperada, altímetro {qnh}, siga a los señaleros."],
+    ["L","Rodaré siguiendo a los señaleros, {vuelo}."]
+  ]},
+  {t:"Salida Case I",lines:[
+    ["n","No se comunica en el aire. Solo se notifica la salida en la milla 7."],
+    ["ol",["Sube tren y flaps.","Establece un alabeo de 20° hasta conseguir 20° de diferencia con el rumbo del barco.","Retoma el rumbo para volar paralelo al BRC del barco (clearing turn). Las catapultas 3 y 4 salen por la izquierda y las 1 y 2 por la derecha.","Tras el clearing turn, asciende a 500 ft como máximo y acelera a 300 kt como máximo.","Mantén rumbo, altitud y velocidad hasta las 7 NM y comunica al carrier. La reunión es pasadas las 7 NM."]]
+  ]},
+  {t:"Salida Case II y III",lines:[
+    ["c","Una vez salidos del carrier"],
+    ["L","{mother}, {vuelo}, en el aire. <<tren y flaps arriba>>"],
+    ["L","{mother}, {vuelo}, a través de 2,5. <<cuando superas 2500 pies de altitud>>"],
+    ["L","{mother}, {vuelo}, en el arco. <<establecido en el arco DME de 10 millas>>"],
+    ["L","{mother}, {vuelo}, establecido en alejamiento. <<al interceptar el radial de alejamiento>>"],
+    ["c","Si hay condiciones visuales (fuera de nubes)"],
+    ["L","{mother}, {vuelo}, condiciones visuales. <<o fuera de nubes>>"],
+    ["c","Si al cruzar FL180 sigue habiendo nubes sobre el aparato"],
+    ["L","{mother}, {vuelo}, Popeye."],
+    ["L","{mother}, {vuelo}, Kilo. <<listo para la misión>>"]
+  ]},
+  {t:"Llegada Case I",lines:[
+    ["L","{mother}, {vuelo}, en aproximación, radial {radship} <<del barco hacia mi avión>>, acompañado de {?indicativo 2}, {?indicativo 3} y {?indicativo 4}, 50 millas fuera, estado {estado}."],
+    ["A","{vuelo} <<los cuatro indicativos>>, recuperación Case 1 esperado, BRC {brc}, altímetro {qnh}, espere stack {stack}."],
+    ["L","Recuperación Case 1, BRC {brc}, QNH {qnh}, stack {stack}."],
+    ["A","Colación correcta, llame a 10 <<o «see me at 10»>>."],
+    ["L","Roger. Le llamo a 10."],
+    ["L","{mother}, {vuelo}, le veo a 10 <<o «see you at 10»>>."],
+    ["A","Roger, notifique establecido."],
+    ["L","{mother}, {vuelo}, establecido. <<a las 10 MN y altitud fijada>>"],
+    ["n","A partir de aquí, notifica todos los puntos de paso del procedimiento."]
+  ]},
+  {t:"Patrón de espera Case I",lines:[
+    ["ol",["El patrón es una órbita sobre el portaaviones a 250 kt y 30° de alabeo, dejándolo a la derecha del centro de la órbita. Máximo 5 NM de diámetro.","Hay 4 puntos de referencia. El patrón empieza en el punto 1 (no hace falta entrar por él) con un giro a la izquierda.","De 1 a 3 (parte superior del círculo) se hacen los ascensos. De 3 a 1 (parte inferior) los descensos.","Debes estar a altitud de patrón a 10 NM del barco.","Para abandonar el patrón, sal siempre desde el punto 3 o ligeramente antes, a unos {?grados}° de diferencia del BRC. Con el carrier en rumbo 000, sal en rumbo 200 más o menos.","Desciende hasta 800 pies y acelera hasta 350 nudos. Al salir, notifica «Commencing». La inicial queda a 3 NM del barco."]]
+  ]},
+  {t:"Aproximación Case II y III",lines:[
+    ["L","{mother}, {vuelo}, acompañado de {?indicativo 2}, {?indicativo 3} y {?indicativo 4}, en aproximación, radial {radship} <<de barco a mi posición>> a 50 millas, estado {estado}."],
+    ["A","{vuelo}, recuperación Case {case} esperado, final bearing {fb}, patrón de espera a {stackft} pies, {stackmi} millas, canal {canal}, altímetro {qnh}."],
+    ["L","Recuperación Case {case}, final bearing {fb}, patrón de espera a {stackft} pies, {stackmi} millas, canal {canal}, altímetro {qnh}."],
+    ["n","{mother} repite el mensaje para cada aparato del vuelo y cada uno colaciona la información."],
+    ["L","{mother}, {vuelo}, establecido ángeles {ang}, estado {estado}."],
+    ["A","Roger, ángeles {ang}, estado {estado}."],
+    ["n","Con 250 kt y 30° de alabeo, en dos minutos giras ~180° y estás en la otra pierna del hipódromo. Para calcular las piernas, extiéndelas dos minutos mirando el reloj del propio aparato. Distancia del stack: 1 NM por cada 1000 ft de altitud más 15 (8000 ft → 23 NM)."],
+    ["A","{vuelo}, su señal es Charlie."],
+    ["L","Señal Charlie, {vuelo}."],
+    ["L","{mother}, {vuelo}, commencing, 29.92, estado {estado}."],
+    ["A","{vuelo}, contacto radar {?millas} millas, final bearing {fb}, canal {canal}."],
+    ["L","Final bearing {fb}, canal {canal}."],
+    ["c","Atravesando 5000 pies"],
+    ["L","{mother}, {vuelo}, plataforma."],
+    ["c","Milla 6 y con las agujas del ILS en el HUD"],
+    ["L","{mother}, {vuelo}, up and on."],
+    ["c","Milla 4 y siguiendo la senda de planeo"],
+    ["L","{mother}, {vuelo}, 4 millas, en senda."],
+    ["A","{vuelo}, continúe en senda, llame bola en tres cuartos de milla."],
+    ["c","Milla 0,7 y con visual de la bola"],
+    ["L","{mother}, {vuelo}, Hornet ball, estado {estado}."],
+    ["A","Roger ball."],
+    ["c","O, en su defecto, milla 0,7 y sin visual de la bola"],
+    ["L","{mother}, {vuelo}, clara."],
+    ["A","{vuelo}, wave off."],
+    ["L","{vuelo}, wave off."]
+  ]},
+  {t:"Wave off y bolters",lines:[
+    ["A","{vuelo}, wave off! Wave off!"],
+    ["L","{vuelo}, wave off."],
+    ["ol",["Potencia militar, o máxima si hace falta.","Asciende en el final bearing hasta 1200 pies, retrae el tren y pon los flaps en HALF.","Mantén 1200 pies y 150 nudos en esa configuración.","Si {mother} no dice lo contrario, continúa hasta la milla 4 siguiendo el final bearing, vira por la izquierda a viento en cola y espera instrucciones para virar en la milla 4 (esta vez en sentido de viento en cola).","Vira e intercepta el localizador para hacer un nuevo intento.","Si Torre da otras instrucciones, síguelas a rajatabla."]]
+  ]},
+  {t:"Perfil de la aproximación",lines:[
+    ["tbl",["Punto","Dónde","Altitud y velocidad","Qué hacer o decir"],[
+      ["A","Entrante, menos de 50 NM DME","—","Proceder al punto de espera asignado"],
+      ["B","Stack asignado","Ángeles asignados, 250 kt","«Established». Comprobaciones HAIL-R"],
+      ["C","Hora de aproximación","Descenso a 4000 fpm","«Commencing»"],
+      ["D","En descenso","—","Check-in con approach"],
+      ["E","Platform","5000 ft, 250 kt, 2000 fpm","«Plataforma»"],
+      ["F","8 NM","1200 ft, 250 kt, nivelar","Gancho, tren y flaps, ILS, trim a AoA on-speed y checklist de aterrizaje"],
+      ["G","6 NM","1200 ft, ~150 kt","«Up and on» al ver las agujas"],
+      ["H","~4 NM","1200 ft, entrando en senda","«4 millas, en senda»"],
+      ["I","0,7 NM","~370 ft","«Hornet ball»"]
+    ]],
+    ["n","Stack: 250 kt a los ángeles asignados, pierna de 1 minuto (~4 NM) y giro de 2 minutos con ~30° de alabeo. DME asignado = ángeles asignados + 15. Radial asignado = final bearing + 180°."]
+  ]}
+]},
+
+{id:"herramientas",name:"Herramientas",sub:"Cálculos",desc:"Cuentas rápidas que salen en las comunicaciones.",tools:true,phases:[]}
+];
+
+const ORDER=["interna","torre","aproximacion","awacs","tanker","portaaviones","cas","herramientas"];
+STATIONS.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
+/* ---------- state ---------- */
+const KEY="cuaderno-fa18-v1";
+let state={shared:{},local:{},opts:{}};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);state.shared=o.shared||{};state.local=o.local||{};state.opts=o.opts||{};}}catch(e){}
+function save(){clearTimeout(save.t);save.t=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}},300);}
+
+const NAMEKEYS=PNAMES.map(p=>p[0]);
+const FALL=["gnd","aprox"];
+const roleOf=k=>{if(FALL.indexOf(k)>=0)return SH[k][2];const v=state.shared[k];return (v&&v.trim())||SH[k][2]||SH[k][1];};
+const nameOf=k=>{const v=state.shared[k];if(v&&v.trim())return v.trim();if(FALL.indexOf(k)>=0)return (state.shared.base&&state.shared.base.trim())||SH.base[1];return roleOf(k);};
+const opt=id=>{const v=state.opts[id];return v?v==="yes":false;};
+/* ---------- helpers ---------- */
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function mark(i){i.classList.toggle("on",i.value.trim()!=="");}
+function fit(i){if(i.classList.contains("pf")||i.classList.contains("fw"))return;i.style.width=(Math.max(i.value.length,i.placeholder.length,3)+1)+"ch";}
+function field(kind,key,label,cls){
+  const i=document.createElement("input");
+  i.type="text";i.className="f"+(cls?" "+cls:"");i.placeholder=label;i.setAttribute("aria-label",label);
+  i.autocomplete="off";i.spellcheck=false;i.setAttribute("autocapitalize","off");
+  if(kind==="k"){i.dataset.k=key;i.value=state.shared[key]!==undefined?state.shared[key]:(NAMEKEYS.indexOf(key)>=0&&FALL.indexOf(key)<0?SH[key][2]:"");}else{i.dataset.l=key;i.value=state.local[key]||"";}
+  if(kind==="k"&&FALL.indexOf(key)>=0)i.placeholder=nameOf(key);
+  mark(i);fit(i);return i;
+}
+function rich(parent,text,ctx){
+  const re=/\{(\??)([^}]+)\}|<<(.+?)>>/g;let last=0,m,n=0;
+  while((m=re.exec(text))){
+    if(m.index>last)parent.append(text.slice(last,m.index));
+    if(m[3]!==undefined){parent.append(el("span","hint","("+m[3]+")"));}
+    else if(m[1]==="?"){parent.append(field("l",ctx+"."+(n++),m[2]));}
+    else{const d=SH[m[2]];parent.append(field("k",m[2],d?d[1]:m[2]));if(FALL.indexOf(m[2])>=0)parent.append(" "+SH[m[2]][2]);}
+    last=re.lastIndex;
+  }
+  if(last<text.length)parent.append(text.slice(last));
+}
+function whoSpan(st,k,ph){
+  const s=el("span","who");
+  let nk=null,txt;
+  if(k==="L")txt=st.pilot||"Líder";
+  else if(k==="2"||k==="3"||k==="4")txt="Nº "+k;
+  else if(k==="A"){
+    if(ph.gp&&opt("ground"))nk="gnd";else if(st.atcKey)nk=st.atcKey;else txt=st.atc||"ATC";
+  }
+  else if(k.indexOf("A@")===0)nk=k.slice(2);
+  else if(k.indexOf("A:")===0)txt=k.slice(2);
+  else txt=k;
+  if(nk){s.dataset.nk=nk;txt=roleOf(nk);}
+  s.textContent=txt;return s;
+}
+function visible(flag){
+  if(typeof flag!=="string")return true;
+  if(flag.indexOf("+")>=0)return flag.split("+").every(visible);
+  if(flag==="d")return opt("discr");
+  if(flag==="nd")return !opt("discr");
+  if(flag==="g")return opt("ground");
+  if(flag==="ng")return !opt("ground");
+  return true;
+}
+
+/* ---------- builders ---------- */
+function buildNine(ctx){
+  const w=el("div","nine");
+  const row=(num,label,hint,phs,id)=>{
+    const r=el("div","nr");r.append(el("span","nn",num));
+    const l=el("span","nl",label);if(hint)l.append(el("small","",hint));r.append(l);
+    const v=el("div","nv");phs.forEach((p,j)=>v.append(field("l",ctx+"."+id+"."+j,p,"fw")));r.append(v);return r;
+  };
+  NINE.forEach(n=>w.append(row(n[0],n[1],n[2],n[3],"r"+n[0])));
+  w.append(el("div","sub","Remarks"));
+  REMARKS.forEach((n,i)=>w.append(row("",n[0],n[1],n[2],"m"+i)));
+  return w;
+}
+function buildTable(head,rows){
+  const wrap=el("div","tw");const t=document.createElement("table");
+  const tr=document.createElement("tr");head.forEach(h=>tr.append(el("th","",h)));
+  const th=document.createElement("thead");th.append(tr);t.append(th);
+  const tb=document.createElement("tbody");
+  rows.forEach(r=>{const x=document.createElement("tr");r.forEach(c=>x.append(el("td","",c)));tb.append(x);});
+  t.append(tb);wrap.append(t);return wrap;
+}
+function buildPhase(st,ph,pi){
+  const s=el("section","phase");s.id="ph-"+pi;
+  const h=el("h3");h.append(el("span","n",String(pi+1)),document.createTextNode(ph.t));s.append(h);
+  const box=el("div","lines");
+  ph.lines.forEach((ln,li)=>{
+    const k=ln[0],ctx=st.id+"."+pi+"."+li;
+    if(!visible(ln[2]))return;
+    if(ph.gp)ln=[ln[0],ln[1]&&typeof ln[1]==="string"?ln[1].replace(/\{base\} ~T~/g,opt("ground")?"{gnd}":"{base} Torre"):ln[1]].concat(ln.slice(2));
+    else if(typeof ln[1]==="string")ln=[ln[0],ln[1].replace(/\{base\} ~T~/g,"{base} Torre")].concat(ln.slice(2));
+    if(k==="n"){const d=el("div","note");rich(d,ln[1],ctx);box.append(d);return;}
+    if(k==="h"){const d=el("div","hand");d.append(el("span","",ln[1]));box.append(d);return;}
+    if(k==="c"){box.append(el("p","cond",ln[1]));return;}
+    if(k==="ol"){const ol=el("ol","steps");ln[1].forEach((t,i)=>{const x=el("li");rich(x,t,ctx+"."+i);ol.append(x);});box.append(ol);return;}
+    if(k==="nine"){box.append(buildNine(ctx));return;}
+    if(k==="tbl"){box.append(buildTable(ln[1],ln[2]));return;}
+    const row=el("div","ln "+(k.charAt(0)==="A"?"a":"p"));
+    const p=el("p");rich(p,ln[1],ctx);
+    row.append(whoSpan(st,k,ph),p);box.append(row);
+  });
+  s.append(box);return s;
+}
+
+function tool(title,desc,fields,calc){
+  const c=el("section","tool");c.append(el("h3","",title),el("p","tdesc",desc));
+  const row=el("div","trow");const out=el("div","out","—");out.setAttribute("aria-live","polite");
+  const ins=[];
+  fields.forEach(f=>{
+    const l=el("label");l.append(el("span","",f.label));
+    let i;
+    if(f.select){i=document.createElement("select");f.select.forEach(o=>{const op=document.createElement("option");op.value=o[0];op.textContent=o[1];i.append(op);});}
+    else{i=document.createElement("input");i.type="number";i.inputMode="decimal";i.placeholder=f.ph||"";}
+    i.setAttribute("aria-label",f.label);l.append(i);row.append(l);ins.push([f,i]);
+  });
+  const upd=()=>{const v={};ins.forEach(p=>{v[p[0].id]=p[0].select?p[1].value:parseFloat(p[1].value);});out.textContent=calc(v)||"—";};
+  ins.forEach(p=>{p[1].addEventListener("input",upd);p[1].addEventListener("change",upd);});
+  row.append(out);c.append(row);return c;
+}
+function buildTools(){
+  const w=el("div");
+  w.append(tool("Rumbo opuesto","Alpha check: rumbo al bullseye + 180°. Vale también para el BRC opuesto y para el radial asignado del carrier (final bearing + 180°).",
+    [{id:"d",label:"Rumbo (°)",ph:"030"}],
+    v=>isNaN(v.d)?"":String((((Math.round(v.d)+180)%360)+360)%360).padStart(3,"0")+"°"));
+  w.append(tool("Distancia del stack","Una milla náutica por cada 1000 ft de altitud, más 15. Con 8000 ft, el stack está a 23 NM del carrier.",
+    [{id:"a",label:"Altitud (ft)",ph:"8000"}],
+    v=>isNaN(v.a)?"":(Math.round((v.a/1000+15)*10)/10)+" NM"));
+  w.append(tool("Playtime","Playtime = (fuel − bingo) / consumo total. Suma los consumos de todos los aparatos y usa la misma unidad de peso en fuel y bingo.",
+    [{id:"f",label:"Fuel (lb)",ph:"9000"},{id:"b",label:"Bingo (lb)",ph:"3000"},{id:"c",label:"Consumo total",ph:"6000"},{id:"u",label:"Consumo",select:[["h","lb por hora"],["m","lb por minuto"]]}],
+    v=>{if(isNaN(v.f)||isNaN(v.b)||isNaN(v.c)||v.c<=0)return "";const u=v.f-v.b;if(u<=0)return "Sin margen";return Math.floor(v.u==="h"?u/v.c*60:u/v.c)+" min";}));
+  return w;
+}
+
+/* ---------- views ---------- */
+const nav=document.getElementById("nav"),main=document.getElementById("main");
+STATIONS.forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.dataset.id=s.id;const sm=el("small","",s.subKey?roleOf(s.subKey):s.sub);if(s.subKey)sm.dataset.nk=s.subKey;a.append(document.createTextNode(s.name),sm);nav.append(a);});
+const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function buildPanel(){
+  const g=document.getElementById("pgrid");g.replaceChildren();
+  PANEL.forEach(k=>{const l=el("label");l.append(el("span","",SH[k][0]),field("k",k,SH[k][1],"pf"));g.append(l);});
+  const n=document.getElementById("pnames");n.replaceChildren();
+  PNAMES.forEach(p=>{const l=el("label");l.append(el("span","",p[1]),field("k",p[0],SH[p[0]][1],"pf"));n.append(l);});
+  const o=document.getElementById("popts");o.replaceChildren();
+  SEGS.forEach(sg=>{
+    const w=el("div","seg");w.append(el("span","",sg[1]));
+    const b=el("div","opts");b.setAttribute("role","group");b.setAttribute("aria-label",sg[1]);
+    sg[2].forEach(op=>{
+      const x=el("button","",op[1]);x.type="button";x.dataset.o=sg[0];x.dataset.v=op[0];
+      x.setAttribute("aria-pressed",String((state.opts[sg[0]]||"no")===op[0]));
+      x.addEventListener("click",()=>{
+        state.opts[sg[0]]=op[0];save();
+        b.querySelectorAll("button").forEach(y=>y.setAttribute("aria-pressed",String(y.dataset.v===op[0])));
+        show(location.hash.slice(1));
+      });
+      b.append(x);
+    });
+    w.append(b);o.append(w);
+  });
+}
+function show(id){
+  const st=STATIONS.find(s=>s.id===id)||STATIONS[0];
+  nav.querySelectorAll("a").forEach(a=>{if(a.dataset.id===st.id)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  const w=el("div");const h=el("div","st-head");h.append(el("h2","",st.name));if(st.desc)h.append(el("p","",st.desc));w.append(h);
+  if(st.tools){w.append(buildTools());}
+  else{
+    if(st.phases.length>1){
+      const c=el("div","chips");
+      st.phases.forEach((ph,i)=>{const b=el("button","",ph.t);b.type="button";b.addEventListener("click",()=>{const t=document.getElementById("ph-"+i);if(t)t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});});c.append(b);});
+      w.append(c);
+    }
+    st.phases.forEach((ph,i)=>w.append(buildPhase(st,ph,i)));
+  }
+  main.replaceChildren(w);
+  const cur=nav.querySelector('[aria-current="page"]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest",inline:"center"});
+}
+function route(){show(location.hash.slice(1));window.scrollTo(0,0);}
+
+document.addEventListener("input",e=>{
+  const t=e.target;if(!(t instanceof HTMLInputElement))return;
+  if(t.dataset.k){
+    state.shared[t.dataset.k]=t.value;
+    document.querySelectorAll('input[data-k="'+t.dataset.k+'"]').forEach(o=>{if(o!==t){o.value=t.value;mark(o);fit(o);}});
+  }else if(t.dataset.l){state.local[t.dataset.l]=t.value;}
+  else return;
+  if(t.dataset.k==="base"||(t.dataset.k&&FALL.indexOf(t.dataset.k)>=0)){
+    document.querySelectorAll('input[data-k="gnd"],input[data-k="aprox"]').forEach(o=>{o.placeholder=nameOf(o.dataset.k);fit(o);});
+  }
+  if(t.dataset.k&&NAMEKEYS.indexOf(t.dataset.k)>=0){
+    const nm=roleOf(t.dataset.k);
+    document.querySelectorAll('[data-nk="'+t.dataset.k+'"]').forEach(x=>{x.textContent=nm;});
+  }
+  mark(t);fit(t);save();
+});
+
+const rb=document.getElementById("reset");let armed=0;
+rb.addEventListener("click",()=>{
+  if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent="Borrar campos";rb.classList.remove("warn");},4000);rb.textContent="¿Seguro? Pulsa otra vez";rb.classList.add("warn");return;}
+  clearTimeout(armed);armed=0;rb.textContent="Borrar campos";rb.classList.remove("warn");
+  state={shared:{},local:{},opts:{}};try{localStorage.removeItem(KEY);}catch(e){}
+  buildPanel();show(location.hash.slice(1));
+});
+
+window.addEventListener("hashchange",route);
+buildPanel();show(location.hash.slice(1));
+</script>
+
+</html>
