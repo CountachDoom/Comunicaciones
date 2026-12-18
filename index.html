@@ -140,6 +140,8 @@ td:first-child{font-family:var(--f-mono);font-weight:700}
 a.hand{text-decoration:none;cursor:pointer}
 a.hand:hover,a.hand:focus-visible{color:var(--accent)}
 a.hand:hover::before,a.hand:hover::after{border-top-color:var(--accent)}
+.note[id],.ln[id]{scroll-margin-top:96px}
+[hidden]{display:none!important}
 </style>
 
 <div class="app">
@@ -175,7 +177,7 @@ const SH={
   pista:["Pista en uso","pista"],qnh:["QNH / altímetro","QNH"],brc:["BRC del barco","BRC"],joker:["Joker","joker"],
   gnd:["Ground","Ground","Ground"],aprox:["Aproximación","Aproximación","Aproximación"],awacs:["AWACS","AWACS","Magic"],tk:["Tanker","tanker","Texaco"],cas:["JTAC","JTAC","JTAC"],mother:["CARRIER","CARRIER","Carrier"],
   plan:["Plan de vuelo","plan"],salida:["Salida","salida"],alt:["Altitud inicial","altitud"],via1:["Vía","vía"],via2:["Vía","vía"],
-  swp:["Punto de salida","punto de salida"],angeles:["Ángeles","ángeles"],mf:["Frecuencia del AWACS","frec. AWACS"],tf:["Frecuencia de Torre","frec. Torre"],
+  swp:["Punto de salida","punto de salida"],angeles:["Ángeles","ángeles"],mf:["Frecuencia del AWACS","frec. AWACS"],tf:["Frecuencia de Torre","frec. Torre"],fa:["Frecuencia de Aproximación","frec. Aproximación"],
   nn:["Nº en la formación","nº"],radap:["Radial","radial"],estado:["Estado","estado"],
   fuel:["Combustible","fuel"],pt:["Playtime","min"],tang:["Ángeles del tanker","ángeles"],tacan:["TACAN","TACAN"],
   ang:["Ángeles","ángeles"],case:["Case","case"],fb:["Final bearing","final bearing"],stackft:["Pies","pies"],
@@ -183,7 +185,8 @@ const SH={
 };
 const PANEL=["base","vuelo","pista","qnh","brc","joker"];
 const PNAMES=[["gnd","Ground"],["aprox","Aproximación"],["awacs","AWACS"],["tk","Tanker"],["cas","JTAC"],["mother","CARRIER"]];
-const SEGS=[["ground","Ground",[["no","No hay"],["yes","Hay Ground"]]],["discr","Puesta en marcha",[["no","Grupo de tierra"],["yes","A discreción"]]]];
+const OPTDEF={approach:"yes"};
+const SEGS=[["ground","Ground",[["no","No hay"],["yes","Hay Ground"]]],["approach","Aproximación",[["no","No hay"],["yes","Hay Aproximación"]]],["discr","Puesta en marcha",[["no","Grupo de tierra"],["yes","A discreción"]]]];
 
 const NINE=[
   ["1","IP / BP","Ingress point o battle position",["IP / BP"]],
@@ -224,13 +227,14 @@ const STATIONS=[
   ]},
   {t:"Rodando",lines:[
     ["n","Se comunica por interna que empezamos el taxi."],
-    ["L","1, rodando."],["2","2, rodando tras 1."],["3","3, rodando tras 2."],["4","4, rodando tras 3."]
+    ["L","1, rodando."],["2","2, rodando tras 1."],["3","3, rodando tras 2."],["4","4, rodando tras 3."],
+    ["h","Ground / Torre: punto de espera",null,"torre:1:hold"]
   ]},
   {t:"En pista",lines:[
     ["n","Tras entrar a pista, el vuelo se alinea según indique el líder, normalmente en dos grupos para evitar turbulencias. Cada punto comunica que está listo para despegar sin decir la palabra despegue ni despegar."],
     ["L","1, alineado y listo."],
     ["2","2, listo."],["3","3, listo."],["4","4, en posición, listo."],
-    ["n","En el D/L hay dos radios: MIDS A (VOC A) y MIDS B (VOC B). Ambas usan canales del 1 al 126; el 127 es OFF. Mapea dos botones independientes para COM 1 y 2 y para personal de tierra."]
+    ["h","Torre: despegue",null,"torre:2"]
   ]},
   {t:"Check-in en la frecuencia táctica",lines:[
     ["L","Push radio 1 canal {?canal} <<frecuencia AWACS / táctica>>."],
@@ -259,23 +263,25 @@ const STATIONS=[
     ["A","{vuelo}, rueda vía {via1}-{via2}, al punto de espera de la pista {pista}."],
     ["L","Vía {via1}-{via2}, al punto de espera de la pista {pista}, {vuelo}."],
     ["h","Radio interna: 1, rodando",null,"interna:3"],
-    ["n","Rodamos a punto de espera y alcanzando, comunicamos."],
-    ["L","{base} ~T~, {vuelo} en punto de espera de la pista {pista}."],
+    ["L","{base} ~T~, {vuelo} en punto de espera de la pista {pista}.",null,"hold"],
     ["A","{vuelo}, contacte con Torre en frecuencia {tf}.","g"],
     ["L","Contacto con Torre en frecuencia {tf}, {vuelo}.","g"],
-    ["h","Ground → Torre","g","torre:2"]
-  ]},
-  {t:"Entrada a pista",lines:[
+    ["h","Ground → Torre","g"],
     ["L","{base} Torre, {vuelo}, en el punto de espera de la pista {pista}.","g"],
-    ["A","{vuelo}, {base} Torre, entrar y mantener pista {pista}."],
+    ["A:Torre","{vuelo}, {base} Torre, entrar y mantener pista {pista}."],
     ["L","{base} Torre, entrar y mantener pista {pista}, {vuelo}."],
     ["h","Radio interna: alineado y listo",null,"interna:4"]
   ]},
   {t:"Despegue",lines:[
     ["A","{vuelo}, autorizado a despegar pista {pista}, viento {?dirección}° {?nudos} nudos, llame en el aire."],
-    ["L","Autorizado despegar pista {pista}, lo llamo en el aire, {vuelo}."],
+    ["L","Autorizado despegar pista {pista}, llamaremos en el aire, {vuelo}."],
     ["L","{base} Torre, {vuelo}, en el aire."],
-    ["h","Torre → Aproximación",null,"aproximacion:0"]
+    ["A","{vuelo}, contacte con {aprox} en frecuencia {fa}.","ap"],
+    ["A","{vuelo}, contacte con {awacs} en frecuencia {mf}.","nap"],
+    ["L","Pasamos con {aprox} en frecuencia {fa}, hasta la vuelta.","ap"],
+    ["L","Pasamos con {awacs} en frecuencia {mf}, hasta la vuelta.","nap"],
+    ["h","Torre → Aproximación","ap","aproximacion:0"],
+    ["h","Torre → AWACS","nap","awacs:0"]
   ]},
   {t:"Inicial y rotura",lines:[
     ["L","{base} Torre, {vuelo}, {?posición actual} de la {pista}."],
@@ -302,23 +308,17 @@ const STATIONS=[
     ["L","{awacs}, {vuelo}, listo para autenticar."],
     ["A","{vuelo}, autentifique {?clave}/{?clave}."],
     ["L","{vuelo}, autentico {?respuesta}."],
-    ["A","{vuelo}, confirmado / good challenge. Listo para autentificar."],
+    ["A","{vuelo}, good challenge. Listo para autentificar."],
     ["L","{vuelo}, autentifique {?clave}/{?clave}."],
     ["A","{vuelo}, autentico {?respuesta}."],
-    ["L","{vuelo}, confirmado / good challenge."]
+    ["L","{vuelo}, good challenge."]
   ]},
-  {t:"Check-in y estado",lines:[
+  {t:"Check-in, estado y alpha check",lines:[
     ["n","Cuando todos los aparatos están confirmados en frecuencia, se autentica con el AWACS o el comandante táctico. Playtime = fuel − bingo = fuel usable / fuel flow (suma de todos los consumos). Hay una calculadora en Herramientas."],
-    ["L","{awacs}, {vuelo}, {?aparatos} aparatos checking-in para {?misión}."],
-    ["A","{vuelo}, contacto radar, comunique estado."],
-    ["L","{awacs}, {vuelo}, estado {fuel} + playtime {pt} minutos."],
-    ["A","{vuelo}, estado {fuel} + playtime {pt} minutos."],
-    ["L","{awacs}, {vuelo}, afirmativo."]
-  ]},
-  {t:"Alpha check con Magic",lines:[
-    ["A","{vuelo}, alpha check, bullseye {?rumbo}° / {?millas} millas."],
-    ["L","Alpha check correcto / good alpha check."],
-    ["A","{vuelo}, recibido, continúe con su misión."]
+    ["L","{awacs}, {vuelo}, {?aparatos} aparatos con tarea {?misión}, estado {fuel}, {?armamento A/A}, playtime de {pt} minutos."],
+    ["A","{vuelo}, recibido. Alpha check en bulls {?rumbo} a {?millas} millas."],
+    ["L","{awacs}, {vuelo}, good alpha check."],
+    ["A","{vuelo}, continúe misión."]
   ]}
 ]},
 
@@ -402,7 +402,7 @@ const STATIONS=[
 
 {id:"aproximacion",name:"Aproximación",sub:"Salida y regreso",desc:"Contacto radar tras el despegue, paso al AWACS y petición de aproximación visual al volver a la base.",atcKey:"aprox",phases:[
   {t:"Contacto tras el despegue",lines:[
-    ["h","Torre → Aproximación",null,"torre:3"],
+    ["h","Torre → Aproximación",null,"torre:2"],
     ["L","{aprox}, {vuelo}."],
     ["A","{vuelo}, contacto radar, notifique en salida {swp}, ángeles {angeles}."],
     ["L","Le llamo alcanzando salida {swp}, ángeles {angeles}, {vuelo}."]
@@ -417,34 +417,32 @@ const STATIONS=[
     ["n","Notifica intenciones de aproximarte, posición y la aproximación deseada."],
     ["L","{aprox}, {vuelo}, en aproximación {?nº} F18 a 50 millas en radial {radap} <<desde el aeropuerto al avión>>, estado {estado}."],
     ["A","{vuelo}, {aprox}, autorizados para aproximación visual en radial {radap} para la pista {pista}. Llame inicial."],
-    ["h","Aproximación → Torre",null,"torre:4"],
+    ["h","Aproximación → Torre",null,"torre:3"],
     ["L","{base} Torre, {vuelo}, visual en {radap} para la {pista}. Llamamos inicial."],
-    ["h","Siguiente: Torre, inicial y rotura",null,"torre:4"]
+    ["h","Siguiente: Torre, inicial y rotura",null,"torre:3"]
   ]}
 ]},
 
 {id:"portaaviones",name:"Carrier",sub:"Portaaviones",desc:"Operaciones navales: taxi, salidas Case I, II y III, llegadas, patrón de espera, bola y wave off.",atcKey:"mother",phases:[
   {t:"Arranque y taxi",lines:[
     ["n","El arranque es a discreción (se habla en el briefing). Radio check y alpha check igual que en tierra: ver Radio interna."],
-    ["L","{mother}, {vuelo}, up and ready <<o simplemente «listo taxi»>>."],
-    ["A@mother","{vuelo}, salida Case {case} esperada, altímetro {qnh}, siga a los señaleros."],
-    ["L","Rodaré siguiendo a los señaleros, {vuelo}."]
+    ["L","{mother}, {vuelo}, listo rodar."],
+    ["A@mother","{vuelo}, salida Case {case}, QNH {qnh}, autorizado rodar. <<si no hay señaleros, el carrier indicará la catapulta>>"]
   ]},
   {t:"Salida Case I",lines:[
-    ["n","No se comunica en el aire. Solo se notifica la salida en la milla 7."],
-    ["ol",["Sube tren y flaps.","Establece un alabeo de 20° hasta conseguir 20° de diferencia con el rumbo del barco.","Retoma el rumbo para volar paralelo al BRC del barco (clearing turn). Las catapultas 3 y 4 salen por la izquierda y las 1 y 2 por la derecha.","Tras el clearing turn, asciende a 500 ft como máximo y acelera a 300 kt como máximo.","Mantén rumbo, altitud y velocidad hasta las 7 NM y comunica al carrier. La reunión es pasadas las 7 NM."]]
+    ["L","{mother}, 7 millas fuera."]
   ]},
   {t:"Salida Case II y III",lines:[
     ["c","Una vez salidos del carrier"],
-    ["L","{mother}, {vuelo}, en el aire. <<tren y flaps arriba>>"],
-    ["L","{mother}, {vuelo}, a través de 2,5. <<cuando superas 2500 pies de altitud>>"],
-    ["L","{mother}, {vuelo}, en el arco. <<establecido en el arco DME de 10 millas>>"],
-    ["L","{mother}, {vuelo}, establecido en alejamiento. <<al interceptar el radial de alejamiento>>"],
-    ["c","Si hay condiciones visuales (fuera de nubes)"],
-    ["L","{mother}, {vuelo}, condiciones visuales. <<o fuera de nubes>>"],
+    ["L","{mother}, {vuelo}, en el aire."],
+    ["L","{mother}, {vuelo}, a través de 2,5."],
+    ["L","{mother}, {vuelo}, en el arco."],
+    ["L","{mother}, {vuelo}, establecido en alejamiento."],
+    ["c","Si hay condiciones visuales"],
+    ["L","{mother}, {vuelo}, condiciones visuales."],
     ["c","Si al cruzar FL180 sigue habiendo nubes sobre el aparato"],
     ["L","{mother}, {vuelo}, Popeye."],
-    ["L","{mother}, {vuelo}, Kilo. <<listo para la misión>>"]
+    ["L","{mother}, {vuelo}, Kilo."]
   ]},
   {t:"Llegada Case I",lines:[
     ["L","{mother}, {vuelo}, en aproximación, radial {radship} <<del barco hacia mi avión>>, acompañado de {?indicativo 2}, {?indicativo 3} y {?indicativo 4}, 50 millas fuera, estado {estado}."],
@@ -524,7 +522,7 @@ const NAMEKEYS=PNAMES.map(p=>p[0]);
 const FALL=["gnd","aprox"];
 const roleOf=k=>{if(FALL.indexOf(k)>=0)return SH[k][2];const v=state.shared[k];return (v&&v.trim())||SH[k][2]||SH[k][1];};
 const nameOf=k=>{const v=state.shared[k];if(v&&v.trim())return v.trim();if(FALL.indexOf(k)>=0)return (state.shared.base&&state.shared.base.trim())||SH.base[1];return roleOf(k);};
-const opt=id=>{const v=state.opts[id];return v?v==="yes":false;};
+const opt=id=>{const v=state.opts[id]||OPTDEF[id];return v?v==="yes":false;};
 /* ---------- helpers ---------- */
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function mark(i){i.classList.toggle("on",i.value.trim()!=="");}
@@ -569,6 +567,8 @@ function visible(flag){
   if(flag==="nd")return !opt("discr");
   if(flag==="g")return opt("ground");
   if(flag==="ng")return !opt("ground");
+  if(flag==="ap")return opt("approach");
+  if(flag==="nap")return !opt("approach");
   return true;
 }
 
@@ -606,10 +606,10 @@ function buildPhase(st,ph,pi){
     else if(k==="n"&&hasD&&!started)return;
     if(ph.gp)ln=[ln[0],ln[1]&&typeof ln[1]==="string"?ln[1].replace(/\{base\} ~T~/g,opt("ground")?"{gnd}":"{base} Torre"):ln[1]].concat(ln.slice(2));
     else if(typeof ln[1]==="string")ln=[ln[0],ln[1].replace(/\{base\} ~T~/g,"{base} Torre")].concat(ln.slice(2));
-    if(k==="n"){const d=el("div","note");rich(d,ln[1],ctx);box.append(d);return;}
+    if(k==="n"){const d=el("div","note");if(ln[3])d.id="ln-"+ln[3];rich(d,ln[1],ctx);box.append(d);return;}
     if(k==="h"){
       if(ln[3]){const tg=ln[3].split(":");const d=el("a","hand link");d.href="#"+tg[0];d.append(el("span","",ln[1]+" →"));
-        d.addEventListener("click",e=>{e.preventDefault();go(tg[0],parseInt(tg[1],10));});box.append(d);}
+        d.addEventListener("click",e=>{e.preventDefault();go(tg[0],parseInt(tg[1],10),tg[2]);});box.append(d);}
       else{const d=el("div","hand");d.append(el("span","",ln[1]));box.append(d);}
       return;}
     if(k==="c"){box.append(el("p","cond",ln[1]));return;}
@@ -618,6 +618,7 @@ function buildPhase(st,ph,pi){
     if(k==="tbl"){box.append(buildTable(ln[1],ln[2]));return;}
     const row=el("div","ln "+(k.charAt(0)==="A"?"a":"p"));
     const p=el("p");rich(p,ln[1],ctx);
+    if(ln[3])row.id="ln-"+ln[3];
     row.append(whoSpan(st,k,ph),p);box.append(row);
   });
   s.append(box);return s;
@@ -655,6 +656,7 @@ function buildTools(){
 /* ---------- views ---------- */
 const nav=document.getElementById("nav"),main=document.getElementById("main");
 STATIONS.forEach(s=>{const a=document.createElement("a");a.href="#"+s.id;a.dataset.id=s.id;const sm=el("small","",s.subKey?roleOf(s.subKey):s.sub);if(s.subKey)sm.dataset.nk=s.subKey;a.append(document.createTextNode(s.name),sm);nav.append(a);});
+function syncNav(){const a=nav.querySelector('a[data-id="aproximacion"]');if(a)a.hidden=!opt("approach");}
 const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function buildPanel(){
@@ -668,11 +670,11 @@ function buildPanel(){
     const b=el("div","opts");b.setAttribute("role","group");b.setAttribute("aria-label",sg[1]);
     sg[2].forEach(op=>{
       const x=el("button","",op[1]);x.type="button";x.dataset.o=sg[0];x.dataset.v=op[0];
-      x.setAttribute("aria-pressed",String((state.opts[sg[0]]||"no")===op[0]));
+      x.setAttribute("aria-pressed",String((state.opts[sg[0]]||OPTDEF[sg[0]]||"no")===op[0]));
       x.addEventListener("click",()=>{
         state.opts[sg[0]]=op[0];save();
         b.querySelectorAll("button").forEach(y=>y.setAttribute("aria-pressed",String(y.dataset.v===op[0])));
-        show(location.hash.slice(1));
+        syncNav();show(location.hash.slice(1));
       });
       b.append(x);
     });
@@ -695,9 +697,14 @@ function show(id){
   main.replaceChildren(w);
   const cur=nav.querySelector('[aria-current="page"]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest",inline:"center"});
 }
-let pending=null;
-function toPhase(){const t=document.getElementById("ph-"+pending);pending=null;if(t)t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});}
-function go(id,idx){pending=idx;if(location.hash.slice(1)===id)toPhase();else location.hash="#"+id;}
+let pending=null,pendingAnchor=null;
+function toPhase(){
+  const a=pendingAnchor?document.getElementById("ln-"+pendingAnchor):null;
+  const t=a||document.getElementById("ph-"+pending);
+  pending=null;pendingAnchor=null;
+  if(t)t.scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"});
+}
+function go(id,idx,anc){pending=idx;pendingAnchor=anc||null;if(location.hash.slice(1)===id)toPhase();else location.hash="#"+id;}
 function route(){show(location.hash.slice(1));window.scrollTo(0,0);if(pending!==null)toPhase();}
 
 document.addEventListener("input",e=>{
@@ -722,11 +729,11 @@ rb.addEventListener("click",()=>{
   if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent="Borrar campos";rb.classList.remove("warn");},4000);rb.textContent="¿Seguro? Pulsa otra vez";rb.classList.add("warn");return;}
   clearTimeout(armed);armed=0;rb.textContent="Borrar campos";rb.classList.remove("warn");
   state={shared:{},local:{},opts:{}};try{localStorage.removeItem(KEY);}catch(e){}
-  buildPanel();show(location.hash.slice(1));
+  buildPanel();syncNav();show(location.hash.slice(1));
 });
 
 window.addEventListener("hashchange",route);
-buildPanel();show(location.hash.slice(1));
+buildPanel();syncNav();show(location.hash.slice(1));
 </script>
 
 </html>
